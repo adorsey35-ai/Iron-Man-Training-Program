@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IM 70.3">
+<title>IM 70.3 La Quinta — Training App</title>
+<style>
+:root{
+  --bg:#0f1117;--surface:#181c26;--surface2:#1e2333;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --text:#f0f2f7;--ts:#8b93a8;--tt:#505870;
+  --swim:#1a7fd4;--swim-bg:rgba(26,127,212,0.12);--swim-bd:rgba(26,127,212,0.28);
+  --lift:#7c5fc8;--lift-bg:rgba(124,95,200,0.12);--lift-bd:rgba(124,95,200,0.28);
+  --run:#c87c30;--run-bg:rgba(200,124,48,0.12);--run-bd:rgba(200,124,48,0.28);
+  --bike:#3aab6a;--bike-bg:rgba(58,171,106,0.12);--bike-bd:rgba(58,171,106,0.28);
+  --rest:#505870;--rest-bg:rgba(80,88,112,0.1);
+  --acc:#1a7fd4;--acc-glow:rgba(26,127,212,0.18);
+  --r:8px;--rl:12px;
+  --mono:'SF Mono','Fira Code',monospace;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;-webkit-text-size-adjust:100%}
+button{cursor:pointer;font-family:var(--font);border:none;background:none}
+textarea{font-family:var(--font)}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sb{width:192px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.sb-logo{padding:1rem;border-bottom:1px solid var(--border)}
+.sb-mark{font-size:13px;font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:7px}
+.sb-sub{font-size:10px;color:var(--tt);margin-top:3px}
+.sb-badge{background:var(--acc-glow);border:1px solid var(--swim-bd);color:var(--swim);font-size:10px;font-weight:700;padding:3px 9px;border-radius:100px;margin-top:7px;display:inline-block;letter-spacing:.02em}
+.sb-sec{font-size:9px;font-weight:700;color:var(--tt);letter-spacing:.1em;text-transform:uppercase;padding:.75rem 1rem .3rem}
+.nav{display:flex;align-items:center;gap:8px;padding:7px 1rem;font-size:12px;color:var(--ts);width:100%;text-align:left;transition:background .1s,color .1s}
+.nav:hover{background:rgba(255,255,255,0.04);color:var(--text)}
+.nav.active{background:var(--acc-glow);color:var(--swim);font-weight:600}
+.nav svg{flex-shrink:0;opacity:.7}
+.nav.active svg{opacity:1}
+.sb-foot{margin-top:auto;padding:.75rem 1rem;border-top:1px solid var(--border);font-size:10px;color:var(--tt)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.mhdr{padding:.875rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:var(--surface)}
+.mhdr h2{font-size:15px;font-weight:700;letter-spacing:.01em}
+.mbody{flex:1;overflow-y:auto;padding:1.25rem}
+
+/* METRICS */
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.25rem}
+.mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:.75rem 1rem}
+.mc-l{font-size:9px;color:var(--tt);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px;font-weight:600}
+.mc-v{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.mc-s{font-size:10px;color:var(--tt);margin-top:1px}
+
+/* TABS */
+.ptabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.ptab{padding:5px 13px;border-radius:100px;border:1px solid var(--border2);font-size:11px;font-weight:600;color:var(--ts);transition:all .12s}
+.ptab:hover{border-color:var(--acc);color:var(--text)}
+.ptab.active{background:var(--acc-glow);border-color:var(--swim-bd);color:var(--swim)}
+
+/* WEEK LIST */
+.wlist{display:flex;flex-direction:column;gap:8px}
+.wrow{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden}
+.wrow.open{border-color:var(--border2)}
+.whdr{display:flex;align-items:center;gap:8px;padding:.75rem 1rem;cursor:pointer;user-select:none}
+.whdr:hover{background:rgba(255,255,255,0.02)}
+.wnum{font-size:10px;color:var(--tt);width:46px;flex-shrink:0;font-weight:700;font-family:var(--mono)}
+.wtw{flex:1;min-width:0}
+.wt{font-size:12px;font-weight:700}
+.wf{font-size:10px;color:var(--tt);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wpb{width:56px;height:3px;background:var(--surface2);border-radius:100px;flex-shrink:0}
+.wpbf{height:3px;border-radius:100px;background:var(--acc);transition:width .3s}
+.wpct{font-size:10px;color:var(--tt);width:28px;text-align:right;flex-shrink:0;font-family:var(--mono)}
+.wchev{color:var(--tt);transition:transform .15s;flex-shrink:0}
+.wrow.open .wchev{transform:rotate(180deg)}
+.wdays{border-top:1px solid var(--border);padding:.875rem 1rem;display:flex;flex-direction:column;gap:10px}
+
+/* DAY CARD */
+.dcard{border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;background:var(--surface2)}
+.dcard.done{border-color:rgba(58,171,106,0.3)}
+.dcard-hdr{display:flex;align-items:center;gap:8px;padding:.625rem .875rem;background:rgba(255,255,255,0.03);border-bottom:1px solid var(--border)}
+.dchk{width:17px;height:17px;border-radius:4px;border:1.5px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .12s}
+.dchk:hover{border-color:var(--acc)}
+.dchk.chk{background:var(--acc);border-color:var(--acc)}
+.dchk svg{display:none}
+.dchk.chk svg{display:block}
+.dlbl{font-size:10px;font-weight:800;color:var(--tt);width:24px;flex-shrink:0;font-family:var(--mono);letter-spacing:.05em}
+.dtype{font-size:12px;font-weight:700;flex:1}
+.tag{font-size:9px;padding:2px 8px;border-radius:100px;font-weight:700;letter-spacing:.04em;flex-shrink:0}
+.tg-swim{background:var(--swim-bg);color:var(--swim);border:1px solid var(--swim-bd)}
+.tg-lift{background:var(--lift-bg);color:var(--lift);border:1px solid var(--lift-bd)}
+.tg-run{background:var(--run-bg);color:var(--run);border:1px solid var(--run-bd)}
+.tg-bike{background:var(--bike-bg);color:var(--bike);border:1px solid var(--bike-bd)}
+.tg-brick{background:rgba(200,124,48,0.1);color:#d4894a;border:1px solid rgba(200,124,48,0.28)}
+.tg-rest{background:var(--rest-bg);color:var(--rest);border:1px solid rgba(80,88,112,0.3)}
+
+/* SESSION BLOCKS */
+.sblock{padding:.875rem;border-bottom:1px solid var(--border)}
+.sblock:last-child{border-bottom:none}
+.sblock-hdr{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.625rem}
+.sb-swim{background:var(--swim-bg);border-left:2px solid var(--swim)}
+.sb-swim .sblock-hdr{color:var(--swim)}
+.sb-lift{background:var(--lift-bg);border-left:2px solid var(--lift)}
+.sb-lift .sblock-hdr{color:var(--lift)}
+.sb-run{background:var(--run-bg);border-left:2px solid var(--run)}
+.sb-run .sblock-hdr{color:var(--run)}
+.sb-bike{background:var(--bike-bg);border-left:2px solid var(--bike)}
+.sb-bike .sblock-hdr{color:var(--bike)}
+.sb-rest{background:var(--rest-bg);border-left:2px solid var(--rest)}
+.sb-rest .sblock-hdr{color:var(--rest)}
+.sb-notes{background:rgba(255,255,255,0.02)}
+.sb-notes .sblock-hdr{color:var(--tt)}
+.cardio-txt{font-size:11px;line-height:1.75;color:var(--text)}
+
+/* SWIM */
+.sw-total{font-size:10px;font-family:var(--mono);font-weight:700;color:var(--tt);margin-bottom:.5rem}
+.sw-lbl{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--tt);margin:.5rem 0 .25rem}
+.dtbl{width:100%;border-collapse:collapse;font-size:11px}
+.dtbl td{padding:5px 7px;border-bottom:1px solid var(--border);vertical-align:top}
+.dtbl tr:last-child td{border-bottom:none}
+.d-vol{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--swim);white-space:nowrap;width:72px}
+.d-name{font-weight:700;color:var(--text);width:140px}
+.d-why{color:var(--ts);font-size:10px;font-style:italic;line-height:1.5}
+.main-set{font-size:11px;line-height:1.75;background:rgba(26,127,212,0.07);border-radius:var(--r);padding:.5rem .625rem;margin-bottom:.25rem}
+.cd-txt{font-size:11px;color:var(--ts)}
+
+/* LIFT */
+.lift-title{font-size:10px;color:var(--tt);font-weight:700;margin-bottom:.5rem;letter-spacing:.03em}
+.ltbl{width:100%;border-collapse:collapse;font-size:11px}
+.ltbl th{font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--tt);padding:4px 8px;border-bottom:1px solid var(--border);text-align:left}
+.ltbl td{padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+.ltbl tr:last-child td{border-bottom:none}
+.ltbl tr:hover td{background:rgba(124,95,200,0.06)}
+.l-ex{font-weight:700;color:var(--text)}
+.l-sets{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--lift);white-space:nowrap;width:64px}
+.l-cue{color:var(--ts);font-style:italic;font-size:10px;line-height:1.5}
+
+/* NOTES */
+.dnotes{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:6px 8px;font-size:11px;color:var(--text);resize:none;min-height:32px;transition:border-color .12s}
+.dnotes:focus{outline:none;border-color:var(--acc)}
+.dnotes::placeholder{color:var(--tt)}
+
+/* NUTRITION */
+.nutr-hdr{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:.75rem 1rem;margin-bottom:1rem}
+.nutr-hdr-t{font-size:13px;font-weight:700;margin-bottom:3px}
+.nutr-hdr-s{font-size:11px;color:var(--ts)}
+.nutr-hdr-n{font-size:10px;color:var(--tt);margin-top:4px}
+.sec-lbl{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tt);margin-bottom:.5rem}
+.ntwrap{border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:1.25rem}
+.ntbl{width:100%;border-collapse:collapse;font-size:11px}
+.ntbl th{background:var(--surface);padding:8px 10px;text-align:left;font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--tt);border-bottom:1px solid var(--border);white-space:nowrap}
+.ntbl td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+.ntbl tr:last-child td{border-bottom:none}
+.ntbl tr:hover td{background:rgba(255,255,255,0.02)}
+.mtag{font-size:9px;font-weight:700;padding:2px 8px;border-radius:100px;white-space:nowrap;display:inline-block;letter-spacing:.03em}
+.mt-b{background:rgba(200,124,48,0.15);color:#d4894a;border:1px solid rgba(200,124,48,0.28)}
+.mt-l{background:var(--bike-bg);color:var(--bike);border:1px solid var(--bike-bd)}
+.mt-pw{background:var(--lift-bg);color:var(--lift);border:1px solid var(--lift-bd)}
+.mt-s{background:var(--swim-bg);color:var(--swim);border:1px solid var(--swim-bd)}
+.mt-d{background:rgba(200,48,48,0.1);color:#d46a6a;border:1px solid rgba(200,48,48,0.22)}
+.mt-bd{background:var(--rest-bg);color:var(--rest);border:1px solid rgba(80,88,112,0.3)}
+.mt-iw{background:rgba(58,171,106,0.1);color:#3aab6a;border:1px solid rgba(58,171,106,0.25)}
+.cal-hi{color:var(--swim);font-weight:800}
+.day-meal-row{display:grid;grid-template-columns:80px 1fr;gap:0;border-bottom:1px solid var(--border)}
+.day-meal-row:last-child{border-bottom:none}
+.dml-label{padding:.75rem .875rem;background:var(--surface);border-right:1px solid var(--border);font-size:10px;font-weight:700;color:var(--tt);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:flex-start;padding-top:.875rem}
+.dml-content{padding:.75rem .875rem}
+.dml-day{font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px}
+.dml-meal{font-size:11px;color:var(--ts);margin-bottom:2px;line-height:1.5}
+.dml-cal{font-size:10px;font-family:var(--mono);color:var(--tt);margin-top:3px}
+
+/* PROGRESS */
+.pbar-bg{background:var(--surface2);border-radius:100px;height:5px;overflow:hidden}
+.pbar-f{height:5px;border-radius:100px;background:var(--acc);transition:width .4s}
+.icard{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:.875rem 1rem;margin-bottom:1rem}
+.irow{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.irow:last-child{border-bottom:none}
+.it{font-size:12px;font-weight:700;margin-bottom:2px}
+.ix{font-size:11px;color:var(--ts);line-height:1.6}
+
+/* TODAY */
+.today-banner{background:linear-gradient(135deg,rgba(26,127,212,0.15),rgba(26,127,212,0.04));border:1px solid var(--swim-bd);border-radius:var(--rl);padding:.875rem 1rem;margin-bottom:1.25rem}
+.today-date{font-size:12px;font-weight:700;color:var(--swim);margin-bottom:2px}
+.today-focus{font-size:11px;color:var(--ts)}
+
+/* RACE */
+.race-seg{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.race-seg:last-child{border-bottom:none}
+.seg-lbl{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);padding:3px 8px;font-size:10px;font-weight:700;font-family:var(--mono);white-space:nowrap;flex-shrink:0;color:var(--ts);min-width:46px;text-align:center}
+.split-row{display:flex;justify-content:space-between;font-size:11px;padding:6px 0;border-bottom:1px solid var(--border)}
+.split-row:last-child{border-bottom:none;font-weight:700;font-size:12px}
+
+/* ZONES */
+.zone-row{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.zone-row:last-child{border-bottom:none}
+.zone-badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:100px;flex-shrink:0;white-space:nowrap;letter-spacing:.03em}
+.zone-hz{font-size:10px;color:var(--tt);flex-shrink:0;padding:0 8px;white-space:nowrap;font-family:var(--mono)}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:100px}
+
+@media(max-width:600px){
+  .sb{width:54px}
+  .sb-logo,.sb-sec,.sb-foot,.sb-sub,.sb-badge,.sb-mark span{display:none}
+  .nav{justify-content:center;padding:12px 0}
+  .mgrid{grid-template-columns:repeat(2,1fr)}
+  .mbody{padding:.875rem}
+  .wf,.wpb,.wpct{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="sb-mark">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="#1a7fd4" stroke-width="1.5"/><path d="M5 9 Q9 4 13 9 Q9 14 5 9Z" fill="#1a7fd4" opacity=".7"/></svg>
+      <span>IM 70.3</span>
+    </div>
+    <div class="sb-sub">La Quinta · Dec 6, 2026</div>
+    <div class="sb-badge" id="countdown">— days</div>
+  </div>
+  <div class="sb-sec">Training</div>
+  <button class="nav active" onclick="setView('today')" id="nav-today">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="9 16 11 18 15 14"/></svg>
+    Today
+  </button>
+  <button class="nav" onclick="setView('schedule')" id="nav-schedule">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><polyline points="3 6 4 7 6 5"/><polyline points="3 12 4 13 6 11"/><polyline points="3 18 4 19 6 17"/></svg>
+    Schedule
+  </button>
+  <button class="nav" onclick="setView('progress')" id="nav-progress">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Progress
+  </button>
+  <div class="sb-sec">Reference</div>
+  <button class="nav" onclick="setView('nutrition')" id="nav-nutrition">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+    Nutrition
+  </button>
+  <button class="nav" onclick="setView('zones')" id="nav-zones">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Zones
+  </button>
+  <button class="nav" onclick="setView('race')" id="nav-race">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+    Race day
+  </button>
+  <div class="sb-foot">Austin · 30M · 6'6" · 215 lbs</div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="mhdr"><h2 id="mainTitle">Today</h2></div>
+  <div class="mbody" id="mainBody"></div>
+</main>
+</div>
+
+<script>
+const RACE=new Date('2026-12-06T07:00:00');
+const START=new Date('2026-06-22');
+
+/* ── LIFT DEFINITIONS ── */
+const LA={name:'Lift A — upper push/pull',rows:[
+  {ex:'Incline DB press',sets:'3×12',cue:'2-0-2 tempo, elbows at 45° — protect the shoulder joint'},
+  {ex:'Cable rows',sets:'3×12',cue:'Retract scapula fully, pause at chest for 1 second'},
+  {ex:'Lat pulldown',sets:'3×12',cue:'Pull to upper chest, full stretch at top of every rep'},
+  {ex:'Face pulls',sets:'3×15',cue:'External rotation, thumbs behind ears — rotator cuff health'},
+  {ex:'Overhead DB press',sets:'3×10',cue:'Neutral grip, brace core, don\'t flare ribs'},
+  {ex:'Hammer curls',sets:'2×12',cue:'Control the eccentric — 3 seconds down'},
+  {ex:'Tricep pushdown',sets:'2×12',cue:'Elbows fixed at sides, squeeze hard at the bottom'},
+]};
+const LB={name:'Lift B — lower body',rows:[
+  {ex:'Romanian deadlift',sets:'3×10',cue:'Hip hinge, soft knee, feel hamstring stretch — don\'t round the back'},
+  {ex:'Bulgarian split squat',sets:'3×10/leg',cue:'Torso upright, drive through the heel'},
+  {ex:'Hip thrust',sets:'3×12',cue:'Full glute squeeze at top, chin tucked to chest'},
+  {ex:'Leg press',sets:'3×12',cue:'Feet shoulder-width, don\'t lock out the knees at top'},
+  {ex:'Nordic curl',sets:'3×6',cue:'Slow eccentric only — 5 seconds down. Key hamstring injury prevention'},
+  {ex:'Calf raises',sets:'3×15',cue:'Full range — pause at bottom stretch, explode to top'},
+]};
+const LC={name:'Lift C — core + shoulders',rows:[
+  {ex:'Landmine press',sets:'3×10/arm',cue:'Stable base, press at 45° — don\'t rotate the torso'},
+  {ex:'Single-arm DB row',sets:'3×12/arm',cue:'Elbow to hip, brace hard, don\'t rotate'},
+  {ex:'Pallof press',sets:'3×12/side',cue:'Resist all rotation — the goal is staying still'},
+  {ex:'Dead bug',sets:'3×8/side',cue:'Low back pinned to floor throughout — if it lifts, you\'ve gone too far'},
+  {ex:'Copenhagen plank',sets:'3×20s/side',cue:'Adductor load — key injury prevention for runners'},
+  {ex:'Band pull-apart',sets:'3×15',cue:'Retract scapula, arms straight — slow and controlled'},
+  {ex:'Rotator cuff circuit',sets:'2×15',cue:'Internal and external rotation, light band — protect the shoulder'},
+]};
+const LBC={name:'Lift B+C combo — lower body + core (50 min)',rows:[
+  {ex:'Romanian deadlift',sets:'3×10',cue:'Hip hinge, control the eccentric — leave 2 reps in the tank'},
+  {ex:'Bulgarian split squat',sets:'2×10/leg',cue:'Drive through heel, torso upright'},
+  {ex:'Hip thrust',sets:'2×12',cue:'Full glute squeeze at the top'},
+  {ex:'Nordic curl',sets:'3×6',cue:'Slow eccentric — 5 seconds down. Non-negotiable injury prevention'},
+  {ex:'Pallof press',sets:'2×12/side',cue:'Brace hard, resist all rotation'},
+  {ex:'Dead bug',sets:'2×8/side',cue:'Low back flat to floor throughout'},
+  {ex:'Copenhagen plank',sets:'2×20s/side',cue:'Adductor stability — hold position'},
+]};
+
+/* ── SWIM DEFINITIONS ── */
+const SW_MON_P1={total:'1,200m',warmup:null,drills:[
+  {vol:'2×50m',name:'Catch-up drill',why:'One arm stays extended until the recovering arm catches up — locks in stroke timing and rhythm.'},
+  {vol:'2×50m',name:'Fingertip drag',why:'Drag fingertips along the surface on recovery — forces a high elbow and eliminates dropped elbows.'},
+  {vol:'2×50m',name:'Fist drill',why:'Swim with closed fists; open hands every 25m — develops proprioception in the catch.'},
+  {vol:'4×25m/side',name:'Side kick',why:'6 kicks then 3 strokes, alternate sides — builds hip-driven balance and a stable kick platform.'},
+],main:'4×100m easy (Z2), 20s rest. Sight every 10 strokes — practice looking forward without lifting your head.',cooldown:'200m easy, breathing every 5 strokes.'};
+
+const SW_THU_P1={total:'1,200m',warmup:'400m easy warm-up — bilateral breathing every 3 strokes throughout.',drills:[
+  {vol:'2×50m',name:'Catch-up drill',why:'Stroke timing and rhythm reset before the main set.'},
+  {vol:'2×50m',name:'Fingertip drag',why:'High elbow on recovery — enforce this before fatigue sets in.'},
+  {vol:'2×50m',name:'Fist drill',why:'Feel for water catch — open hands after each 25m.'},
+  {vol:'4×25m/side',name:'Side kick',why:'Hip balance and kick efficiency check.'},
+],main:'4×200m moderate effort (Z2–3), 20s rest. Bilateral breathing every 3 strokes. Focus on maintaining form as fatigue builds.',cooldown:'200m easy cool-down.'};
+
+const SW_MON_P2={total:'1,500m',warmup:null,drills:[
+  {vol:'1×50m',name:'Catch-up drill',why:'Abbreviated — quick stroke timing check before intensity.'},
+  {vol:'1×50m',name:'Fist drill',why:'Fast feel-for-water reset.'},
+  {vol:'2×25m/side',name:'Side kick',why:'Hip balance check.'},
+  {vol:'2×25m',name:'Tarzan drill',why:'Head fully out, eyes forward the entire length — builds sighting neck strength for open water racing.'},
+],main:'6×100m comfortably hard (Z3–4), 15s rest. Controlled effort — not all-out.',cooldown:'Pull buoy: 4×100m arms-only, no kick. Then 200m easy cool-down.'};
+
+const SW_THU_P2={total:'1,500m',warmup:null,drills:[
+  {vol:'1×50m',name:'Fingertip drag',why:'High elbow check before main set.'},
+  {vol:'2×25m',name:'Tarzan drill',why:'Open-water sighting practice — essential for La Quinta course.'},
+],main:'3×300m moderate effort (Z3), 30s rest. Sight every 10 strokes throughout — practice until the motion is automatic.',cooldown:'Pull buoy: 2×150m arms-only. Then 200m easy cool-down.'};
+
+const SW_P3={total:'~3,200m',warmup:'400m warm-up.',drills:[
+  {vol:'2×50m',name:'Catch-up + fingertip drag',why:'Quick technique reset before race-pace effort.'},
+],main:'4×400m at race pace (60s rest). Race pace = your target 100m split for the 1.9k swim. Then 8×50m sprint (20s rest) — near-maximal effort.',cooldown:'400m easy cool-down.'};
+
+const SW_TAP={total:'1,200m',warmup:'400m easy warm-up.',drills:[
+  {vol:'1×50m',name:'Catch-up drill',why:'Stroke timing check — stay sharp, don\'t fatigue.'},
+],main:'4×100m at race pace (20s rest). Short and sharp — wake the body up without tiring it.',cooldown:'200m easy cool-down.'};
+
+/* ── TRAINING PHASES ── */
+const phases=[
+  {name:'Phase 1',label:'Base building',
+   weekTitles:['Week 1','Week 2','Week 3 (recovery)','Week 4','Week 5','Week 6','Week 7'],
+   weekFocus:[
+     'Orientation — establish routine. Zone 2 only. If in doubt, go easier. Saddle time is #1.',
+     'Volume builds slightly. Swim technique is the priority.',
+     'Recovery week — cut all volumes 30%. Sleep extra. Let adaptations consolidate.',
+     'Bike duration steps up to 2–2.5 hrs. Run distance builds slightly.',
+     'Swim volume increases. Technique stays the primary focus.',
+     'Longest base week before Phase 2.',
+     'Final base week. Cement habits before intensity arrives.'
+   ],
+   days:[
+     {d:'Mon',label:'Swim + Lift A',tags:['swim','lift'],blocks:[
+       {type:'swim',swim:SW_MON_P1,note:'Pool swim first — always swim before lifting.'},
+       {type:'lift',lift:LA},{type:'notes'}
+     ]},
+     {d:'Tue',label:'Easy bike',tags:['bike'],blocks:[
+       {type:'bike',detail:'1.5–2 hrs zone 2. HR below 140 at all times. Eat every 30 min, drink every 15 min. Get comfortable clipping in and out. Saddle time is the only goal today — zero intensity.'},
+       {type:'notes'}
+     ]},
+     {d:'Wed',label:'Run + Lift B',tags:['run','lift'],blocks:[
+       {type:'run',detail:'4–5 miles easy zone 2. If you can\'t speak in full sentences, you\'re going too fast. Learn your breathing rhythm. HR below 140.'},
+       {type:'lift',lift:LB},{type:'notes'}
+     ]},
+     {d:'Thu',label:'Swim',tags:['swim'],blocks:[
+       {type:'swim',swim:SW_THU_P1,note:'Second swim of the week. Full drill session before the main set — don\'t skip the drills.'},
+       {type:'notes'}
+     ]},
+     {d:'Fri',label:'Lift C + optional spin',tags:['lift'],blocks:[
+       {type:'lift',lift:LC},
+       {type:'bike',detail:'Optional: 30 min easy Z1 spin after lifting if legs feel good. Skip if fatigued.'},
+       {type:'notes'}
+     ]},
+     {d:'Sat',label:'Long bike',tags:['bike'],blocks:[
+       {type:'bike',detail:'1.5–2.5 hrs zone 2. Practice race nutrition — eat every 30 min without fail, drink every 15 min. Saturday is always your highest calorie day. Build saddle comfort.'},
+       {type:'notes'}
+     ]},
+     {d:'Sun',label:'Long run',tags:['run'],blocks:[
+       {type:'run',detail:'45–50 min zone 2 only. Finish feeling like you could go 20 more minutes — that\'s the correct effort. No watch pressure.'},
+       {type:'notes'}
+     ]}
+   ]
+  },
+  {name:'Phase 2',label:'Build & threshold',
+   weekTitles:['Week 8','Week 9','Week 10','Week 11','Week 12','Week 13','Week 14','Week 15 (recovery)'],
+   weekFocus:[
+     'First threshold efforts on the bike. Brick workouts begin.',
+     'Swim race-pace sets added. Brick run gets longer.',
+     'Brick workout is the heart of this phase. Run off the bike gets easier every week.',
+     'Run tempo introduced. Swim volume reaches 2–3 hrs/week.',
+     'Peak volume week — every session counts.',
+     'Intensity focus — quality over quantity.',
+     'Sport-specific sharpening before recovery week.',
+     'Cutback: 50% volume. Sleep and absorb all the adaptation.'
+   ],
+   days:[
+     {d:'Mon',label:'Swim + Lift A',tags:['swim','lift'],blocks:[
+       {type:'swim',swim:SW_MON_P2,note:'Swim first then lift. Leave 2 reps in the tank on every set this phase.'},
+       {type:'lift',lift:LA},{type:'notes'}
+     ]},
+     {d:'Tue',label:'Tempo bike',tags:['bike'],blocks:[
+       {type:'bike',detail:'60–75 min total. Warm-up 15 min Z2 → 2×12 min Z3–4 with 8 min easy between → cool-down 10 min Z2. First threshold bike sessions — keep it controlled.'},
+       {type:'notes'}
+     ]},
+     {d:'Wed',label:'Run',tags:['run'],blocks:[
+       {type:'run',detail:'5–6 miles easy Z2 with 4×30 sec strides at the end. Strides: accelerate to 90% over 10 sec, hold 20 sec, full recovery walk between. High cadence, relaxed shoulders.'},
+       {type:'notes'}
+     ]},
+     {d:'Thu',label:'Swim + easy spin',tags:['swim','bike'],blocks:[
+       {type:'swim',swim:SW_THU_P2,note:'Swim first, then immediately onto the bike. Teaches the body to transition between disciplines.'},
+       {type:'bike',detail:'40 min easy Z1–2 spin right after swimming. No intensity — discipline transition stimulus only. Eat on the bike.'},
+       {type:'notes'}
+     ]},
+     {d:'Fri',label:'Lift B+C combo',tags:['lift'],blocks:[
+       {type:'lift',lift:LBC},{type:'notes'}
+     ]},
+     {d:'Sat',label:'Long brick',tags:['brick'],blocks:[
+       {type:'bike',detail:'2–2.5 hrs zone 2–3. Full race nutrition every 20–30 min. No breaks. Carb-load Friday night before this session.'},
+       {type:'run',detail:'Immediately off the bike: 20–25 min at race effort. No transition break. The first mile feels terrible — that\'s the adaptation. It gets easier every week.'},
+       {type:'notes'}
+     ]},
+     {d:'Sun',label:'Long run',tags:['run'],blocks:[
+       {type:'run',detail:'60 min easy zone 2. Back-to-back with Saturday is intentional fatigue training. HR in zone regardless of pace.'},
+       {type:'notes'}
+     ]}
+   ]
+  },
+  {name:'Phase 3',label:'Race-specific',
+   weekTitles:['Week 16','Week 17','Week 18','Week 19','Week 20','Week 21 (recovery)'],
+   weekFocus:[
+     'Race-pace swim and threshold run introduced together.',
+     'Full race simulation brick — wear your kit.',
+     'VO2 intervals on the bike. Hardest bike sessions of the block.',
+     'Peak volume week — the hardest week you will do. Trust the process.',
+     'Race simulation continues. Nutrition must be fully locked in.',
+     '50% volume. Full flush. Taper begins next week.'
+   ],
+   days:[
+     {d:'Mon',label:'REST',tags:['rest'],blocks:[
+       {type:'rest',detail:'Mandatory full rest. This phase is the hardest — recovery is not optional. Sleep 9 hrs if possible. Legs up, compression socks on.'},
+       {type:'notes'}
+     ]},
+     {d:'Tue',label:'Bike threshold',tags:['bike'],blocks:[
+       {type:'bike',detail:'Warm-up 15 min Z2 → 2×20 min Z4 threshold (2 min easy between) → 10 min Z2 → cool-down. ~75 min total. Treat this as seriously as race day.'},
+       {type:'notes'}
+     ]},
+     {d:'Wed',label:'Swim — race pace',tags:['swim'],blocks:[
+       {type:'swim',swim:SW_P3,note:'Race pace focus — every 400m rep should feel like race effort.'},
+       {type:'notes'}
+     ]},
+     {d:'Thu',label:'Run — race sim',tags:['run'],blocks:[
+       {type:'run',detail:'20 min easy Z2 → 30 min at goal half-marathon pace (the pace you\'ll hold after 56 miles on the bike) → 15 min easy Z2. 65 min total.'},
+       {type:'notes'}
+     ]},
+     {d:'Fri',label:'REST or easy swim',tags:['rest'],blocks:[
+       {type:'rest',detail:'Full rest or 500–800m very easy recovery swim only. Legs must be fresh for Saturday\'s race simulation.'},
+       {type:'notes'}
+     ]},
+     {d:'Sat',label:'Long brick — race sim',tags:['brick'],blocks:[
+       {type:'bike',detail:'70+ miles Z2 with full race-day nutrition: 60–90g carbs/hr, electrolytes every 45 min. Wear your exact race kit. This is the most important training day of the 24-week block.'},
+       {type:'run',detail:'30–45 min immediately off the bike at race pace. Mental rehearsal — you are racing today.'},
+       {type:'notes'}
+     ]},
+     {d:'Sun',label:'Long run',tags:['run'],blocks:[
+       {type:'run',detail:'90 min Z2. Back-to-back with Saturday is intentional. Keep effort genuinely easy. Walk if needed.'},
+       {type:'notes'}
+     ]}
+   ]
+  },
+  {name:'Taper',label:'Race prep',
+   weekTitles:['Week 22','Week 23','Week 24 (race week)'],
+   weekFocus:[
+     'Volume -40%. Keep intensity short and sharp. You are not losing fitness — you\'re absorbing it.',
+     'Volume -60%. 2–3 sessions only. Rest is the training now.',
+     'Race week. Minimal sessions. Sleep, eat carbs, stay off your feet. Race Saturday.'
+   ],
+   days:[
+     {d:'Mon',label:'REST',tags:['rest'],blocks:[
+       {type:'rest',detail:'Full rest. Legs feel heavy and strange during taper — completely normal. You are absorbing 20+ weeks of work. Do not add extra sessions.'},
+       {type:'notes'}
+     ]},
+     {d:'Tue',label:'Short swim',tags:['swim'],blocks:[
+       {type:'swim',swim:SW_TAP,note:'Short and sharp. Do not add extra yards — resist the urge.'},
+       {type:'notes'}
+     ]},
+     {d:'Wed',label:'Easy bike + strides',tags:['bike'],blocks:[
+       {type:'bike',detail:'30 min easy Z2 with 4×30 sec Z5 efforts at the end (full recovery between each). Wake the legs up — do not fatigue them.'},
+       {type:'notes'}
+     ]},
+     {d:'Thu',label:'Short run',tags:['run'],blocks:[
+       {type:'run',detail:'25 min easy Z2 with 4×20 sec strides. Light and fast. You\'ve put in the work.'},
+       {type:'notes'}
+     ]},
+     {d:'Fri',label:'REST — race week',tags:['rest'],blocks:[
+       {type:'rest',detail:'Full rest. Pack transition bags. Lay out your kit. Eat carbs all day. Sleep by 9pm. Stay off your feet.'},
+       {type:'notes'}
+     ]},
+     {d:'Sat',label:'RACE DAY — Dec 6',tags:['brick'],blocks:[
+       {type:'rest',detail:'Ironman 70.3 La Quinta. 24 weeks of work comes together today. Trust your training. Execute the plan. Enjoy every mile.'}
+     ]},
+     {d:'Sun',label:'Pre-race rest',tags:['rest'],blocks:[
+       {type:'rest',detail:'Sunday before race day: 20 min very easy swim to stay loose, or complete rest.'},
+       {type:'notes'}
+     ]}
+   ]
+  }
+];
+
+/* ── NUTRITION — per-day meals for each phase ── */
+const nutr=[
+  {
+    phase:'Phase 1: Base building',weeks:'Weeks 1–7 · Jun 15 – Aug 2',
+    targets:'2,800–3,200 cal/day · Protein 190–210g · Carbs 350–400g · Fat 85–100g',
+    note:'Build eating habits now. Post-workout shake within 30 min is the most important new habit.',
+    days:[
+      {day:'Monday',session:'Swim + Lift A',cal:'~2,850 cal',p:'201g',c:'350g',f:'88g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'100g oats + 240ml whole milk + 1 banana + 1 tbsp honey + 3 scrambled eggs + 30g cheese',cal:'~750 cal'},
+         {tag:'mt-pw',label:'Pre-swim snack',detail:'Nothing — swim on an empty or very light stomach. Black coffee is fine.',cal:'~0 cal'},
+         {tag:'mt-s',label:'Post-workout shake',detail:'1 scoop whey + 240ml milk + 1 frozen banana + 30g oats + 1 tbsp PB. Within 30 min of finishing lift.',cal:'~550 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g cooked chicken + 200g white rice + 100g broccoli + 1 avocado + 2 tbsp olive oil',cal:'~850 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'230g salmon + 300g baby potatoes + 150g green beans, sheet pan roasted',cal:'~850 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey',cal:'~250 cal'},
+       ]},
+      {day:'Tuesday',session:'Easy bike',cal:'~3,200 cal',p:'201g',c:'400g',f:'100g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'100g oats + 240ml whole milk + 1 banana + 1 tbsp honey + 3 scrambled eggs + 30g cheese',cal:'~750 cal'},
+         {tag:'mt-pw',label:'Pre-ride snack',detail:'1 banana + 1 tbsp peanut butter, 45–60 min before. Easy to digest.',cal:'~200 cal'},
+         {tag:'mt-iw',label:'On the bike',detail:'Eat every 30 min: 1 gel or half a banana. Drink 16–20oz/hr. Electrolyte tab if session is 90+ min.',cal:'~200 cal'},
+         {tag:'mt-s',label:'Post-ride shake',detail:'1 scoop whey + 240ml milk + 1 frozen banana + 30g oats + 1 tbsp PB. Within 30 min.',cal:'~550 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g cooked chicken + 200g white rice + 100g broccoli + 1 avocado + 2 tbsp olive oil + extra serving of rice',cal:'~950 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'230g salmon + 300g baby potatoes + 150g green beans, sheet pan roasted',cal:'~850 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey',cal:'~250 cal'},
+       ]},
+      {day:'Wednesday',session:'Run + Lift B',cal:'~2,950 cal',p:'201g',c:'370g',f:'90g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'100g oats + 240ml whole milk + 1 banana + 1 tbsp honey + 3 scrambled eggs + 30g cheese',cal:'~750 cal'},
+         {tag:'mt-pw',label:'Pre-run snack',detail:'1 banana + 1 tbsp peanut butter, 45–60 min before running. Light and fast-digesting.',cal:'~200 cal'},
+         {tag:'mt-s',label:'Post-workout shake',detail:'1 scoop whey + 240ml milk + 1 frozen banana + 30g oats + 1 tbsp PB. Within 30 min of finishing lift.',cal:'~550 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g cooked chicken + 200g white rice + 100g broccoli + 1 avocado + 2 tbsp olive oil',cal:'~850 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'230g salmon + 300g baby potatoes + 150g green beans, sheet pan roasted',cal:'~850 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey',cal:'~250 cal'},
+       ]},
+      {day:'Thursday',session:'Swim only',cal:'~2,800 cal',p:'201g',c:'350g',f:'85g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'100g oats + 240ml whole milk + 1 banana + 1 tbsp honey + 3 scrambled eggs + 30g cheese',cal:'~750 cal'},
+         {tag:'mt-s',label:'Post-swim shake',detail:'1 scoop whey + 240ml milk + 1 frozen banana + 30g oats + 1 tbsp PB. Within 30 min.',cal:'~550 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g cooked chicken + 200g white rice + 100g broccoli + 1 avocado + 2 tbsp olive oil',cal:'~850 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'230g salmon + 300g baby potatoes + 150g green beans, sheet pan roasted',cal:'~850 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey',cal:'~250 cal'},
+       ]},
+      {day:'Friday',session:'Lift C + optional spin',cal:'~2,820 cal',p:'201g',c:'355g',f:'86g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'100g oats + 240ml whole milk + 1 banana + 1 tbsp honey + 3 scrambled eggs + 30g cheese',cal:'~750 cal'},
+         {tag:'mt-s',label:'Post-lift shake',detail:'1 scoop whey + 240ml milk + 1 frozen banana + 30g oats + 1 tbsp PB. Within 30 min.',cal:'~550 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g cooked chicken + 200g white rice + 100g broccoli + 1 avocado + 2 tbsp olive oil',cal:'~850 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'230g salmon + 300g baby potatoes + 150g green beans. Add a side of pasta or extra potato — carb-load for Saturday.',cal:'~920 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey',cal:'~250 cal'},
+       ]},
+      {day:'Saturday',session:'Long bike',cal:'~3,200 cal',p:'201g',c:'400g',f:'100g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast (2.5 hrs before)',detail:'100g oats + 240ml whole milk + 1 banana + 1 tbsp honey + 3 scrambled eggs + 30g cheese. Eat early — nothing heavy close to ride time.',cal:'~750 cal'},
+         {tag:'mt-iw',label:'On the bike',detail:'Eat every 30 min without fail: gel, banana half, or energy chew. Drink every 15 min. Electrolyte tab every hour. Practice race-day fueling.',cal:'~300 cal'},
+         {tag:'mt-s',label:'Post-ride shake (within 30 min)',detail:'1 scoop whey + 240ml milk + 1 frozen banana + 30g oats + 1 tbsp PB. Drink this before you shower.',cal:'~550 cal'},
+         {tag:'mt-l',label:'Lunch (1 hr post-ride)',detail:'200g cooked chicken + 200g white rice + 100g broccoli + 1 avocado + 2 tbsp olive oil + extra serving rice or sweet potato',cal:'~1,000 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'230g salmon + 300g baby potatoes + 150g green beans + garlic bread. Biggest meal of the week.',cal:'~950 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey',cal:'~250 cal'},
+       ]},
+      {day:'Sunday',session:'Long run',cal:'~2,800 cal',p:'201g',c:'350g',f:'85g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast (90 min before)',detail:'100g oats + 240ml whole milk + 1 banana + 1 tbsp honey + 2 scrambled eggs. Lighter than Saturday — you\'re running, not riding.',cal:'~650 cal'},
+         {tag:'mt-iw',label:'Mid-run fuel (45+ min runs)',detail:'1 gel or banana at the 45 min mark. Water at any available stop.',cal:'~100 cal'},
+         {tag:'mt-s',label:'Post-run shake',detail:'1 scoop whey + 240ml milk + 1 frozen banana + 30g oats + 1 tbsp PB. Within 30 min.',cal:'~550 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g cooked chicken + 200g white rice + 100g broccoli + 1 avocado + 2 tbsp olive oil',cal:'~850 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'230g salmon + 300g baby potatoes + 150g green beans, sheet pan roasted',cal:'~850 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey',cal:'~250 cal'},
+       ]},
+    ]
+  },
+  {
+    phase:'Phase 2: Build phase',weeks:'Weeks 8–15 · Aug 3 – Sep 27',
+    targets:'3,000–3,500 cal/day · Protein 200–220g · Carbs 390–440g · Fat 95–110g',
+    note:'Brick days burn 1,500–1,800 cal. Carb-load the night before every Saturday brick.',
+    days:[
+      {day:'Monday',session:'Swim + Lift A',cal:'~3,050 cal',p:'210g',c:'385g',f:'95g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'120g oats + 300ml whole milk + 2 bananas + 1 tbsp honey + 1 tbsp PB + 200g Greek yogurt',cal:'~950 cal'},
+         {tag:'mt-s',label:'Post-workout shake',detail:'1 scoop whey + 240ml milk + 1 frozen banana + 40g oats + 1 tbsp PB + 1 tsp honey. Within 30 min.',cal:'~600 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g chicken + 250g white rice + 100g veg + 1 avocado + 2 tbsp olive oil',cal:'~900 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'250g chicken thigh or salmon + 350g sweet potato or pasta + 150g veg',cal:'~950 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey + 1 tbsp chia seeds',cal:'~280 cal'},
+       ]},
+      {day:'Tuesday',session:'Tempo bike',cal:'~3,300 cal',p:'215g',c:'420g',f:'100g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'120g oats + 300ml whole milk + 2 bananas + 1 tbsp honey + 1 tbsp PB + 200g Greek yogurt',cal:'~950 cal'},
+         {tag:'mt-pw',label:'Pre-ride snack',detail:'1 banana + 1 tbsp PB + 1 slice white toast, 60 min before. Carbs up before threshold work.',cal:'~280 cal'},
+         {tag:'mt-iw',label:'On the bike',detail:'Gel or banana at 30 min mark if session goes 60+ min. Electrolyte tab. Drink every 15 min.',cal:'~150 cal'},
+         {tag:'mt-s',label:'Post-ride shake',detail:'1 scoop whey + 240ml milk + 1 frozen banana + 40g oats + 1 tbsp PB + 1 tsp honey.',cal:'~600 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g chicken + 250g white rice + 100g veg + 1 avocado + 2 tbsp olive oil',cal:'~900 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'250g chicken thigh or salmon + 350g pasta or sweet potato + 150g veg',cal:'~950 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey + 1 tbsp chia seeds',cal:'~280 cal'},
+       ]},
+      {day:'Wednesday',session:'Run + strides',cal:'~3,000 cal',p:'210g',c:'390g',f:'95g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'120g oats + 300ml whole milk + 2 bananas + 1 tbsp honey + 1 tbsp PB + 200g Greek yogurt',cal:'~950 cal'},
+         {tag:'mt-pw',label:'Pre-run snack',detail:'1 banana + 1 tbsp PB, 45–60 min before running.',cal:'~200 cal'},
+         {tag:'mt-s',label:'Post-run shake',detail:'1 scoop whey + 240ml milk + 1 frozen banana + 40g oats + 1 tbsp PB. Within 30 min.',cal:'~600 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g chicken + 250g white rice + 100g veg + 1 avocado + 2 tbsp olive oil',cal:'~900 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'250g chicken thigh or salmon + 350g sweet potato or pasta + 150g veg',cal:'~950 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey + 1 tbsp chia seeds',cal:'~280 cal'},
+       ]},
+      {day:'Thursday',session:'Swim + easy spin',cal:'~2,950 cal',p:'208g',c:'380g',f:'93g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'120g oats + 300ml whole milk + 2 bananas + 1 tbsp honey + 1 tbsp PB + 200g Greek yogurt',cal:'~950 cal'},
+         {tag:'mt-s',label:'Post-session shake',detail:'1 scoop whey + 240ml milk + 1 frozen banana + 40g oats + 1 tbsp PB. Within 30 min of finishing the spin.',cal:'~600 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g chicken + 250g white rice + 100g veg + 1 avocado + 2 tbsp olive oil',cal:'~900 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'250g chicken thigh or salmon + 350g sweet potato + 150g veg',cal:'~950 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey + 1 tbsp chia seeds',cal:'~280 cal'},
+       ]},
+      {day:'Friday',session:'Lift B+C combo',cal:'~2,850 cal',p:'205g',c:'365g',f:'90g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'120g oats + 300ml whole milk + 2 bananas + 1 tbsp honey + 1 tbsp PB + 200g Greek yogurt',cal:'~950 cal'},
+         {tag:'mt-s',label:'Post-lift shake',detail:'1 scoop whey + 240ml milk + 1 frozen banana + 40g oats + 1 tbsp PB. Within 30 min.',cal:'~600 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g chicken + 250g white rice + 100g veg + 1 avocado + 2 tbsp olive oil',cal:'~900 cal'},
+         {tag:'mt-d',label:'Dinner — carb-load for Saturday brick',detail:'250g chicken thigh + 400g pasta with marinara + side of garlic bread + 150g veg. Biggest carb meal of the week.',cal:'~1,100 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey + 1 tbsp chia seeds',cal:'~280 cal'},
+       ]},
+      {day:'Saturday',session:'Long brick',cal:'~3,500 cal',p:'220g',c:'450g',f:'108g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast (3 hrs before)',detail:'2 cups white rice + 3 scrambled eggs + 3 strips turkey bacon + 1 banana + sports drink half-strength. Rice + eggs is the standard pre-race meal — practice it every Saturday.',cal:'~850 cal'},
+         {tag:'mt-iw',label:'On the bike',detail:'60–90g carbs/hr: gel every 30–40 min + sports drink in one bottle, water in the other. Electrolyte every 45 min. Set a timer — do not wait to feel hungry.',cal:'~600 cal'},
+         {tag:'mt-s',label:'Post-brick shake (within 30 min)',detail:'2 scoops whey + 480ml chocolate milk + 1 banana + handful pretzels. Drink before you shower.',cal:'~700 cal'},
+         {tag:'mt-l',label:'Lunch (1–1.5 hrs post-brick)',detail:'200g chicken + 250g white rice + 100g veg + 1 avocado + 2 tbsp olive oil. Keep eating — you burned over 1,500 cal.',cal:'~900 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'250g chicken thigh or salmon + 350g sweet potato or pasta + 150g veg',cal:'~950 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey + 1 tbsp chia seeds',cal:'~280 cal'},
+       ]},
+      {day:'Sunday',session:'Long run',cal:'~3,100 cal',p:'212g',c:'400g',f:'96g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast (90 min before)',detail:'120g oats + 300ml whole milk + 1 banana + 1 tbsp honey + 1 tbsp PB + 200g Greek yogurt. Lighter than Saturday.',cal:'~900 cal'},
+         {tag:'mt-iw',label:'Mid-run fuel',detail:'1 gel at 45 min mark. Water at every available stop. Keep it simple on the run.',cal:'~100 cal'},
+         {tag:'mt-s',label:'Post-run shake',detail:'1 scoop whey + 240ml milk + 1 frozen banana + 40g oats + 1 tbsp PB. Within 30 min.',cal:'~600 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g chicken + 250g white rice + 100g veg + 1 avocado + 2 tbsp olive oil',cal:'~900 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'250g chicken thigh or salmon + 350g sweet potato + 150g veg',cal:'~950 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey + 1 tbsp chia seeds',cal:'~280 cal'},
+       ]},
+    ]
+  },
+  {
+    phase:'Phase 3: Peak phase',weeks:'Weeks 16–21 · Sep 28 – Nov 8',
+    targets:'3,800–4,500 cal/day · Protein 225–250g · Carbs 500–600g · Fat 95–115g',
+    note:'Race simulation weeks. Nutrition must be locked in — especially Saturday brick fueling.',
+    days:[
+      {day:'Monday',session:'REST',cal:'~3,200 cal',p:'225g',c:'400g',f:'95g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'2 cups white rice + 3 scrambled eggs + 3 strips turkey bacon + 1 banana + sports drink half-strength',cal:'~850 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g salmon + 2.5 cups white rice + 1 cup edamame + roasted peppers + 1/2 avocado + soy sauce',cal:'~1,000 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'230g sirloin steak or chicken + 2 large baked potatoes + roasted asparagus + butter + whole milk',cal:'~1,000 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g cottage cheese (full fat) + 1.5 tbsp honey + walnuts + 4oz tart cherry juice',cal:'~300 cal'},
+       ]},
+      {day:'Tuesday',session:'Bike threshold',cal:'~3,900 cal',p:'235g',c:'500g',f:'105g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'2 cups white rice + 3 scrambled eggs + 3 strips turkey bacon + 1 banana + sports drink half-strength',cal:'~850 cal'},
+         {tag:'mt-pw',label:'Pre-ride snack',detail:'White bagel + 2 tbsp peanut butter + 1 banana, 60–90 min before. Carb-load before threshold work.',cal:'~300 cal'},
+         {tag:'mt-iw',label:'On the bike',detail:'Gel at 30 min if session goes 75+ min. Electrolyte tab. Drink every 15 min.',cal:'~150 cal'},
+         {tag:'mt-s',label:'Post-ride shake',detail:'2 scoops whey + 480ml chocolate milk + 1 banana + handful pretzels. Within 30 min.',cal:'~650 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g salmon + 2.5 cups white rice + 1 cup edamame + roasted peppers + 1/2 avocado + soy sauce',cal:'~1,000 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'230g sirloin steak or chicken + 2 large baked potatoes + roasted asparagus + butter + whole milk',cal:'~1,000 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g cottage cheese (full fat) + 1.5 tbsp honey + walnuts + 4oz tart cherry juice',cal:'~300 cal'},
+       ]},
+      {day:'Wednesday',session:'Swim race pace',cal:'~3,500 cal',p:'228g',c:'450g',f:'98g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'2 cups white rice + 3 scrambled eggs + 3 strips turkey bacon + 1 banana + sports drink half-strength',cal:'~850 cal'},
+         {tag:'mt-s',label:'Post-swim shake',detail:'2 scoops whey + 480ml chocolate milk + 1 banana. Within 30 min.',cal:'~600 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g salmon + 2.5 cups white rice + 1 cup edamame + roasted peppers + 1/2 avocado + soy sauce',cal:'~1,000 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'230g sirloin steak or chicken + 2 large baked potatoes + roasted asparagus + butter + whole milk',cal:'~1,000 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g cottage cheese (full fat) + 1.5 tbsp honey + walnuts + 4oz tart cherry juice',cal:'~300 cal'},
+       ]},
+      {day:'Thursday',session:'Run race sim',cal:'~3,700 cal',p:'232g',c:'475g',f:'102g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'2 cups white rice + 3 scrambled eggs + 3 strips turkey bacon + 1 banana + sports drink half-strength',cal:'~850 cal'},
+         {tag:'mt-pw',label:'Pre-run snack',detail:'White bagel + 1 tbsp PB, 60 min before. Enough carbs to fuel race-pace work.',cal:'~250 cal'},
+         {tag:'mt-iw',label:'Mid-run fuel',detail:'1 gel at 30 min mark. Water throughout.',cal:'~100 cal'},
+         {tag:'mt-s',label:'Post-run shake',detail:'2 scoops whey + 480ml chocolate milk + 1 banana. Within 30 min.',cal:'~600 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g salmon + 2.5 cups white rice + 1 cup edamame + roasted peppers + 1/2 avocado',cal:'~1,000 cal'},
+         {tag:'mt-d',label:'Dinner — carb-load for Saturday',detail:'230g sirloin or chicken + 3 large baked potatoes + roasted asparagus + butter + whole milk',cal:'~1,100 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g cottage cheese (full fat) + 1.5 tbsp honey + walnuts + 4oz tart cherry juice',cal:'~300 cal'},
+       ]},
+      {day:'Friday',session:'REST or easy swim',cal:'~3,200 cal',p:'225g',c:'400g',f:'95g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'2 cups white rice + 3 scrambled eggs + 3 strips turkey bacon + 1 banana + sports drink half-strength',cal:'~850 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g salmon + 2.5 cups white rice + 1 cup edamame + roasted peppers + 1/2 avocado',cal:'~1,000 cal'},
+         {tag:'mt-d',label:'Dinner — final carb-load',detail:'Big pasta meal: 400g pasta + lean protein + marinara + garlic bread. Load up for tomorrow\'s brick.',cal:'~1,100 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g cottage cheese (full fat) + 1.5 tbsp honey + 4oz tart cherry juice',cal:'~270 cal'},
+       ]},
+      {day:'Saturday',session:'Long brick — race sim',cal:'~4,500 cal',p:'250g',c:'600g',f:'115g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast (3.5 hrs before)',detail:'2 cups white rice + 3 scrambled eggs + 3 strips turkey bacon + 1 banana + sports drink half-strength. This is your race morning meal — practice it exactly.',cal:'~850 cal'},
+         {tag:'mt-iw',label:'On the bike (60–90g carbs/hr)',detail:'Maurten 320 or SIS Beta Fuel in one bottle + water in the other. Gel every 40 min. Electrolyte cap every 45 min. Set a timer — eat before you\'re hungry.',cal:'~800 cal'},
+         {tag:'mt-iw',label:'On the run',detail:'1 gel at 15 min mark. Water at every available point.',cal:'~100 cal'},
+         {tag:'mt-s',label:'Post-brick shake (within 30 min)',detail:'2 scoops whey + 480ml chocolate milk + 1 banana + handful pretzels. Do not skip this.',cal:'~700 cal'},
+         {tag:'mt-l',label:'Lunch (1–1.5 hrs post-brick)',detail:'230g sirloin steak or chicken + 2.5 cups white rice + 1 cup edamame + 1 avocado. You burned 1,800–2,000 cal — keep eating.',cal:'~1,100 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'230g sirloin steak or salmon + 2 large baked potatoes + roasted asparagus + butter + whole milk',cal:'~1,000 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g cottage cheese (full fat) + 1.5 tbsp honey + walnuts + 4oz tart cherry juice',cal:'~300 cal'},
+       ]},
+      {day:'Sunday',session:'Long run',cal:'~3,800 cal',p:'238g',c:'490g',f:'108g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast (90 min before)',detail:'2 cups white rice + 2 scrambled eggs + 1 banana + sports drink half-strength. Lighter than Saturday.',cal:'~700 cal'},
+         {tag:'mt-iw',label:'Mid-run fuel',detail:'1 gel at 45 min. 1 more at 75 min if run goes 90 min. Water throughout.',cal:'~150 cal'},
+         {tag:'mt-s',label:'Post-run shake',detail:'2 scoops whey + 480ml chocolate milk + 1 banana. Within 30 min.',cal:'~600 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g salmon + 2.5 cups white rice + 1 cup edamame + roasted peppers + 1/2 avocado',cal:'~1,000 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'230g sirloin steak or chicken + 2 large baked potatoes + roasted asparagus + butter + whole milk',cal:'~1,000 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g cottage cheese (full fat) + 1.5 tbsp honey + walnuts + 4oz tart cherry juice',cal:'~300 cal'},
+       ]},
+    ]
+  },
+  {
+    phase:'Taper',weeks:'Weeks 22–24 · Nov 9 – Dec 6',
+    targets:'2,800–3,200 cal/day · Protein 220g · Carbs 370g · Fat 85g',
+    note:'Volume drops but keep eating. Carb-load heavily Thu–Sat of race week. Nothing new on race day.',
+    days:[
+      {day:'Monday',session:'REST',cal:'~2,800 cal',p:'220g',c:'350g',f:'85g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'100g oats + 240ml whole milk + 1 banana + 1 tbsp honey + 3 scrambled eggs',cal:'~700 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g cooked chicken + 200g white rice + 100g broccoli + 1 avocado + 2 tbsp olive oil',cal:'~850 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'230g salmon or chicken + 300g white rice or potatoes + 150g green beans',cal:'~850 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey + 4oz tart cherry juice',cal:'~270 cal'},
+       ]},
+      {day:'Tuesday',session:'Short swim',cal:'~2,900 cal',p:'220g',c:'365g',f:'85g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'100g oats + 240ml whole milk + 1 banana + 1 tbsp honey + 3 scrambled eggs',cal:'~700 cal'},
+         {tag:'mt-s',label:'Post-swim shake',detail:'1 scoop whey + 240ml milk + 1 banana + 30g oats. Scaled back for lower volume.',cal:'~500 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g cooked chicken + 200g white rice + 100g broccoli + 1 avocado + 2 tbsp olive oil',cal:'~850 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'230g salmon or chicken + 300g white rice or potatoes + 150g green beans',cal:'~850 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey + 4oz tart cherry juice',cal:'~270 cal'},
+       ]},
+      {day:'Wednesday',session:'Easy bike + strides',cal:'~3,000 cal',p:'220g',c:'375g',f:'87g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'100g oats + 240ml whole milk + 1 banana + 1 tbsp honey + 3 scrambled eggs',cal:'~700 cal'},
+         {tag:'mt-s',label:'Post-session shake',detail:'1 scoop whey + 240ml milk + 1 banana + 30g oats. Within 30 min.',cal:'~500 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g cooked chicken + 200g white rice + 100g broccoli + 1 avocado + 2 tbsp olive oil',cal:'~850 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'230g salmon or chicken + 300g potatoes + 150g green beans',cal:'~850 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey + 4oz tart cherry juice',cal:'~270 cal'},
+       ]},
+      {day:'Thursday',session:'Short run',cal:'~2,950 cal',p:'220g',c:'370g',f:'86g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'100g oats + 240ml whole milk + 1 banana + 1 tbsp honey + 3 scrambled eggs',cal:'~700 cal'},
+         {tag:'mt-s',label:'Post-run shake',detail:'1 scoop whey + 240ml milk + 1 banana + 30g oats. Within 30 min.',cal:'~500 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g cooked chicken + 200g white rice + 100g broccoli + 1 avocado + 2 tbsp olive oil',cal:'~850 cal'},
+         {tag:'mt-d',label:'Dinner — race week carb-load begins',detail:'400g pasta with meat sauce + garlic bread + side salad. Begin loading glycogen stores.',cal:'~1,100 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey + 4oz tart cherry juice',cal:'~270 cal'},
+       ]},
+      {day:'Friday',session:'REST — race week',cal:'~3,200 cal',p:'220g',c:'410g',f:'88g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'100g oats + 240ml whole milk + 1 banana + 1 tbsp honey + 3 scrambled eggs',cal:'~700 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g cooked chicken + 250g white rice + 100g veg + 1 avocado + 2 tbsp olive oil',cal:'~900 cal'},
+         {tag:'mt-d',label:'Dinner — big carb-load',detail:'400g pasta with meat sauce + garlic bread. Keep protein moderate, fat low. This is your last big meal before race morning.',cal:'~1,200 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt + 1 tbsp honey. Nothing heavy — light and familiar.',cal:'~250 cal'},
+       ]},
+      {day:'Saturday',session:'RACE DAY — Dec 6',cal:'~4,000+ cal',p:'—',c:'—',f:'—',
+       meals:[
+         {tag:'mt-b',label:'Race morning (3–3.5 hrs before swim)',detail:'2 cups white rice + 3 scrambled eggs + 3 strips turkey bacon + 1 banana + sports drink half-strength. Exactly as practiced every Saturday. Nothing new.',cal:'~850 cal'},
+         {tag:'mt-iw',label:'Bike (60–90g carbs/hr)',detail:'Maurten 320 or SIS Beta Fuel + gels every 40 min + electrolyte caps every 45 min. Set a timer. Eat before you\'re hungry. Never skip a feed.',cal:'~800 cal'},
+         {tag:'mt-iw',label:'Run',detail:'1 gel every 35–40 min + water at every aid station. Walk the aid stations if needed — it\'s faster than bonking.',cal:'~200 cal'},
+         {tag:'mt-s',label:'Post-race',detail:'Chocolate milk or recovery shake first. Then real food whenever your stomach is ready. Congratulations — you earned it.',cal:'varies'},
+       ]},
+      {day:'Sunday',session:'Pre-race rest',cal:'~2,800 cal',p:'220g',c:'350g',f:'85g',
+       meals:[
+         {tag:'mt-b',label:'Breakfast',detail:'100g oats + 240ml whole milk + 1 banana + 1 tbsp honey + 3 scrambled eggs',cal:'~700 cal'},
+         {tag:'mt-l',label:'Lunch',detail:'200g cooked chicken + 200g white rice + 100g broccoli + 1 avocado + 2 tbsp olive oil',cal:'~850 cal'},
+         {tag:'mt-d',label:'Dinner',detail:'230g salmon or chicken + 300g white rice + 150g green beans. Light, familiar, no surprises.',cal:'~850 cal'},
+         {tag:'mt-bd',label:'Before bed',detail:'200g Greek yogurt (full fat) + 1 tbsp honey. Early night — race week sleep is the priority.',cal:'~250 cal'},
+       ]},
+    ]
+  }
+];
+
+/* ── STATE ── */
+let state={completedDays:{},notes:{},expandedWeeks:{}};
+let currentView='today',currentPhase=0,currentNutrPhase=0,currentNutrDay=0;
+
+function loadState(){try{const s=localStorage.getItem('im703_app');if(s)state=JSON.parse(s);}catch(e){}}
+function saveState(){try{localStorage.setItem('im703_app',JSON.stringify(state));}catch(e){}}
+function key(pi,wi,di){return`p${pi}w${wi}d${di}`}
+function weekNum(pi,wi){let n=0;for(let i=0;i<pi;i++)n+=phases[i].weekTitles.length;return n+wi+1}
+function currentWeek(){
+  const wn=Math.floor((Date.now()-START)/(7*864e5));
+  if(wn<0||wn>=24)return null;
+  let r=wn;
+  for(let pi=0;pi<phases.length;pi++){if(r<phases[pi].weekTitles.length)return{pi,wi:r,wn:wn+1};r-=phases[pi].weekTitles.length;}
+  return null;
+}
+function todayDi(){return[1,2,3,4,5,6,0].indexOf(new Date().getDay())}
+
+/* ── RENDER HELPERS ── */
+function tagH(t){
+  const m={swim:'tg-swim',bike:'tg-bike',run:'tg-run',lift:'tg-lift',brick:'tg-brick',rest:'tg-rest'};
+  const l={swim:'Swim',bike:'Bike',run:'Run',lift:'Lift',brick:'Brick',rest:'Rest'};
+  return`<span class="tag ${m[t]||'tg-rest'}">${l[t]||t}</span>`;
+}
+
+function swH(sw,note){
+  let h='';
+  if(note)h+=`<p style="font-size:11px;color:var(--tt);margin-bottom:.5rem;font-style:italic">${note}</p>`;
+  h+=`<div class="sw-total">Total: ${sw.total}</div>`;
+  if(sw.warmup)h+=`<div class="sw-lbl">Warm-up</div><p style="font-size:11px;margin-bottom:.3rem;line-height:1.7">${sw.warmup}</p>`;
+  h+=`<div class="sw-lbl">Drills</div><table class="dtbl"><tbody>`;
+  sw.drills.forEach(d=>h+=`<tr><td class="d-vol">${d.vol}</td><td class="d-name">${d.name}</td><td class="d-why">${d.why}</td></tr>`);
+  h+=`</tbody></table>`;
+  h+=`<div class="sw-lbl">Main set</div><div class="main-set">${sw.main}</div>`;
+  h+=`<div class="sw-lbl">Cool-down</div><p class="cd-txt">${sw.cooldown}</p>`;
+  return h;
+}
+
+function ltH(lift){
+  let h=`<div class="lift-title">${lift.name}</div>`;
+  h+=`<table class="ltbl"><thead><tr><th>Exercise</th><th>Sets</th><th>Coaching cue</th></tr></thead><tbody>`;
+  lift.rows.forEach(r=>h+=`<tr><td class="l-ex">${r.ex}</td><td class="l-sets">${r.sets}</td><td class="l-cue">${r.cue}</td></tr>`);
+  return h+`</tbody></table>`;
+}
+
+function blkH(b,k){
+  if(b.type==='swim')return`<div class="sblock sb-swim"><div class="sblock-hdr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M2 12 Q6 8 10 12 Q14 16 18 12 Q22 8 24 12"/></svg>Swim session</div>${swH(b.swim,b.note)}</div>`;
+  if(b.type==='lift')return`<div class="sblock sb-lift"><div class="sblock-hdr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 4v5m0 6v5M18 4v5m0 6v5M3 9h18M3 15h18"/></svg>Strength</div>${ltH(b.lift)}</div>`;
+  if(b.type==='run')return`<div class="sblock sb-run"><div class="sblock-hdr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="13" cy="4" r="1.5"/><path d="M7 21l3-7 3 3 4-8"/></svg>Run</div><div class="cardio-txt">${b.detail}</div></div>`;
+  if(b.type==='bike')return`<div class="sblock sb-bike"><div class="sblock-hdr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M5 17L9 5h6l2 5-5 3"/></svg>Bike</div><div class="cardio-txt">${b.detail}</div></div>`;
+  if(b.type==='rest')return`<div class="sblock sb-rest"><div class="sblock-hdr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Rest</div><div class="cardio-txt">${b.detail}</div></div>`;
+  if(b.type==='notes')return`<div class="sblock sb-notes"><div class="sblock-hdr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Notes</div><textarea class="dnotes" placeholder="Log sets, paces, how you felt..." onchange="saveNote('${k}',this.value)">${state.notes[k]||''}</textarea></div>`;
+  return'';
+}
+
+function dayCard(day,pi,wi,di){
+  const k=key(pi,wi,di),done=state.completedDays[k];
+  return`<div class="dcard${done?' done':''}">
+    <div class="dcard-hdr">
+      <button class="dchk${done?' chk':''}" onclick="toggleDay('${k}')" aria-label="Mark complete">
+        <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1.5 6 4.5 9 10.5 3"/></svg>
+      </button>
+      <div class="dlbl">${day.d}</div>
+      ${day.tags.map(tagH).join('')}
+      <div class="dtype">${day.label}</div>
+    </div>
+    ${day.blocks.map(b=>blkH(b,k)).join('')}
+  </div>`;
+}
+
+/* ── VIEWS ── */
+function setView(v){
+  currentView=v;
+  document.querySelectorAll('.nav').forEach(el=>el.classList.remove('active'));
+  const el=document.getElementById('nav-'+v);if(el)el.classList.add('active');
+  render();
+}
+
+function render(){
+  const days=Math.ceil((RACE-Date.now())/864e5);
+  document.getElementById('countdown').textContent=days+' days';
+  document.getElementById('mainTitle').textContent={today:'Today',schedule:'Schedule',progress:'Progress',nutrition:'Nutrition',zones:'Training zones',race:'Race day'}[currentView]||'';
+  const fn={today:vToday,schedule:vSchedule,progress:vProgress,nutrition:vNutrition,zones:vZones,race:vRace};
+  if(fn[currentView])document.getElementById('mainBody').innerHTML=fn[currentView]();
+}
+
+function vToday(){
+  const cw=currentWeek(),di=todayDi();
+  const rd=Math.ceil((RACE-Date.now())/864e5);
+  if(!cw||di<0){
+    if(Date.now()>=RACE)return'<div class="today-banner"><div class="today-date">Race complete!</div><div class="today-focus">Congratulations on finishing Ironman 70.3 La Quinta.</div></div>';
+    return'<div class="today-banner"><div class="today-date">Training starts June 22, 2026</div><div class="today-focus">Come back on the first day of your training block.</div></div>';
+  }
+  const ph=phases[cw.pi];
+  let td=0,ta=0;
+  for(let pi=0;pi<=cw.pi;pi++){const mW=pi<cw.pi?phases[pi].weekTitles.length:cw.wi+1;for(let wi=0;wi<mW;wi++)for(let d=0;d<7;d++){ta++;if(state.completedDays[key(pi,wi,d)])td++;}}
+  const pct=ta>0?Math.round(td/ta*100):0;
+  const np=nutr[cw.pi],nd=np.days[di];
+  return`
+    <div class="mgrid">
+      <div class="mc"><div class="mc-l">Race day</div><div class="mc-v">${rd}</div><div class="mc-s">days away</div></div>
+      <div class="mc"><div class="mc-l">Week</div><div class="mc-v">${cw.wn}</div><div class="mc-s">${ph.weekTitles[cw.wi]}</div></div>
+      <div class="mc"><div class="mc-l">Phase</div><div class="mc-v">${cw.pi+1}</div><div class="mc-s">${ph.label}</div></div>
+      <div class="mc"><div class="mc-l">Logged</div><div class="mc-v">${pct}%</div><div class="mc-s">${td} sessions</div></div>
+    </div>
+    <div class="today-banner">
+      <div class="today-date">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</div>
+      <div class="today-focus">${ph.weekTitles[cw.wi]} · ${ph.weekFocus[cw.wi]}</div>
+    </div>
+    ${dayCard(ph.days[di],cw.pi,cw.wi,di)}
+    <div style="margin-top:1.25rem;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tt);margin-bottom:.625rem">Today's meals — ${nd.session} (${nd.cal})</div>
+    <div class="icard">
+      ${nd.meals.map(m=>`<div class="irow"><span class="mtag ${m.tag}" style="flex-shrink:0;margin-top:1px">${m.label}</span><div><div style="font-size:11px;line-height:1.6">${m.detail}</div><div style="font-size:10px;font-family:var(--mono);color:var(--tt);margin-top:2px">${m.cal}</div></div></div>`).join('')}
+    </div>`;
+}
+
+function vSchedule(){
+  let h=`<div class="ptabs">`;
+  phases.forEach((p,pi)=>h+=`<button class="ptab${pi===currentPhase?' active':''}" onclick="selPhase(${pi})">${p.name}: ${p.label}</button>`);
+  h+=`</div><div class="wlist">`;
+  const ph=phases[currentPhase];
+  ph.weekTitles.forEach((wt,wi)=>{
+    const wn=weekNum(currentPhase,wi);
+    let done=0;for(let di=0;di<7;di++)if(state.completedDays[key(currentPhase,wi,di)])done++;
+    const pct=Math.round(done/7*100),open=state.expandedWeeks[`${currentPhase}_${wi}`];
+    h+=`<div class="wrow${open?' open':''}">
+      <div class="whdr" onclick="togWeek(${currentPhase},${wi})">
+        <div class="wnum">WK ${wn}</div>
+        <div class="wtw"><div class="wt">${wt}</div><div class="wf">${ph.weekFocus[wi]}</div></div>
+        <div class="wpb"><div class="wpbf" style="width:${pct}%"></div></div>
+        <div class="wpct">${pct}%</div>
+        <svg class="wchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>`;
+    if(open){h+=`<div class="wdays">`;ph.days.forEach((day,di)=>{h+=dayCard(day,currentPhase,wi,di);});h+=`</div>`;}
+    h+=`</div>`;
+  });
+  return h+'</div>';
+}
+
+function vProgress(){
+  let td=0,ta=0;
+  const ps=phases.map((ph,pi)=>{
+    let d=0,a=ph.weekTitles.length*7;
+    for(let wi=0;wi<ph.weekTitles.length;wi++)for(let di=0;di<7;di++)if(state.completedDays[key(pi,wi,di)])d++;
+    td+=d;ta+=a;return{d,a,pct:Math.round(d/a*100)};
+  });
+  const ov=Math.round(td/ta*100),rd=Math.ceil((RACE-Date.now())/864e5);
+  let streak=0;
+  outer:for(let pi=0;pi<phases.length;pi++)for(let wi=0;wi<phases[pi].weekTitles.length;wi++){let d=0;for(let di=0;di<7;di++)if(state.completedDays[key(pi,wi,di)])d++;if(d>=5)streak++;else break outer;}
+  const cols=['#1a7fd4','#3aab6a','#c87c30','#7c5fc8'];
+  return`
+    <div class="mgrid">
+      <div class="mc"><div class="mc-l">Logged</div><div class="mc-v">${td}</div><div class="mc-s">of ${ta} sessions</div></div>
+      <div class="mc"><div class="mc-l">Progress</div><div class="mc-v">${ov}%</div><div class="mc-s">overall block</div></div>
+      <div class="mc"><div class="mc-l">Days to race</div><div class="mc-v">${rd}</div><div class="mc-s">Dec 6</div></div>
+      <div class="mc"><div class="mc-l">Streak</div><div class="mc-v">${streak}</div><div class="mc-s">weeks 5+ logged</div></div>
+    </div>
+    <div class="icard">
+      <div style="font-size:11px;font-weight:700;margin-bottom:.75rem">Overall progress</div>
+      <div class="pbar-bg" style="margin-bottom:6px"><div class="pbar-f" style="width:${ov}%"></div></div>
+      <div style="font-size:10px;color:var(--tt);font-family:var(--mono)">${td} / ${ta} sessions logged · ${ov}% complete</div>
+    </div>
+    <div class="icard">
+      <div style="font-size:11px;font-weight:700;margin-bottom:1rem">Phase breakdown</div>
+      ${phases.map((ph,pi)=>`<div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px">
+          <span style="font-weight:700">${ph.name}: ${ph.label}</span>
+          <span style="color:var(--tt);font-family:var(--mono);font-size:10px">${ps[pi].d}/${ps[pi].a} · ${ps[pi].pct}%</span>
+        </div>
+        <div class="pbar-bg"><div class="pbar-f" style="width:${ps[pi].pct}%;background:${cols[pi]}"></div></div>
+      </div>`).join('')}
+    </div>`;
+}
+
+function vNutrition(){
+  /* Phase tabs */
+  let h=`<div class="ptabs">`;
+  nutr.forEach((p,i)=>h+=`<button class="ptab${i===currentNutrPhase?' active':''}" onclick="selNutrPhase(${i})">${p.phase.split(':')[0]}${p.phase.includes(':')?': '+p.phase.split(':')[1].trim():''}</button>`);
+  h+=`</div>`;
+  const p=nutr[currentNutrPhase];
+  h+=`<div class="nutr-hdr"><div class="nutr-hdr-t">${p.phase}</div><div class="nutr-hdr-s">${p.weeks} · ${p.targets}</div><div class="nutr-hdr-n">${p.note}</div></div>`;
+
+  /* Day tabs */
+  h+=`<div class="ptabs" style="margin-bottom:.75rem">`;
+  p.days.forEach((d,i)=>h+=`<button class="ptab${i===currentNutrDay?' active':''}" onclick="selNutrDay(${i})">${d.day.substring(0,3)}</button>`);
+  h+=`</div>`;
+
+  const d=p.days[currentNutrDay];
+  h+=`<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:.875rem">
+    <div style="font-size:14px;font-weight:700">${d.day}</div>
+    <div style="font-size:11px;color:var(--ts)">${d.session}</div>
+    <div style="margin-left:auto;font-size:11px;font-family:var(--mono);font-weight:700;color:var(--swim)">${d.cal}</div>
+  </div>`;
+
+  /* Macro row */
+  h+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.25rem">
+    <div class="mc"><div class="mc-l">Protein</div><div class="mc-v" style="font-size:18px">${d.p}</div></div>
+    <div class="mc"><div class="mc-l">Carbs</div><div class="mc-v" style="font-size:18px">${d.c}</div></div>
+    <div class="mc"><div class="mc-l">Fat</div><div class="mc-v" style="font-size:18px">${d.f}</div></div>
+  </div>`;
+
+  /* Meals table */
+  h+=`<div class="ntwrap"><table class="ntbl">
+    <thead><tr><th style="width:120px">Meal</th><th style="width:65px">Calories</th><th>What to eat</th></tr></thead>
+    <tbody>`;
+  d.meals.forEach(m=>h+=`<tr>
+    <td><span class="mtag ${m.tag}">${m.label}</span></td>
+    <td style="font-size:11px;font-weight:700;font-family:var(--mono)">${m.cal}</td>
+    <td style="font-size:11px;line-height:1.65">${m.detail}</td>
+  </tr>`);
+  h+=`</tbody></table></div>`;
+
+  h+=`<div class="icard">
+    <div class="irow"><div><div class="it">Post-workout shake — 30 min rule</div><div class="ix">1 scoop whey + 240ml milk + 1 frozen banana + 30g oats + 1 tbsp PB. The single most important habit in the plan — never miss this window.</div></div></div>
+    <div class="irow"><div><div class="it">Hydration</div><div class="ix">3–4L/day baseline + ~500ml per hour of training. Electrolyte tab every 45 min on the bike — especially critical in La Quinta desert heat.</div></div></div>
+    <div class="irow"><div><div class="it">Before bed</div><div class="ix">Greek yogurt or cottage cheese every night. Slow-release casein across 6–8 hrs of sleep. Critical for muscle preservation at 215 lbs during high-volume training.</div></div></div>
+  </div>`;
+  return h;
+}
+
+function vZones(){
+  const zones=[
+    {z:'Z1',l:'Recovery',hz:'50–60% HRmax',bg:'rgba(26,127,212,0.12)',bd:'rgba(26,127,212,0.3)',c:'#1a7fd4',t:'Very easy. Fully conversational. All cool-downs and active recovery days. If in doubt, you\'re in Z1.'},
+    {z:'Z2',l:'Aerobic base',hz:'61–70% HRmax',bg:'rgba(58,171,106,0.12)',bd:'rgba(58,171,106,0.3)',c:'#3aab6a',t:'The backbone — 80% of all volume. Full sentences. Boring but essential. If it feels too easy, that\'s correct.'},
+    {z:'Z3',l:'Tempo',hz:'71–80% HRmax',bg:'rgba(200,124,48,0.12)',bd:'rgba(200,124,48,0.3)',c:'#c87c30',t:'The gray zone. Avoid spending time here — too hard to recover from, not hard enough to drive real adaptation.'},
+    {z:'Z4',l:'Threshold',hz:'81–90% HRmax',bg:'rgba(200,80,80,0.1)',bd:'rgba(200,80,80,0.28)',c:'#d46a6a',t:'Hard. A word or two max. Intervals: bike 2×20 min, run 6×800m, swim 6×100m descend. Max 2 sessions/week.'},
+    {z:'Z5',l:'VO2 max',hz:'91–100% HRmax',bg:'rgba(180,50,50,0.1)',bd:'rgba(180,50,50,0.28)',c:'#e05555',t:'All-out. 30 sec–2 min only. Phase 2 onward — never before aerobic base is built.'},
+  ];
+  return`<div class="icard">
+    <div style="font-size:11px;font-weight:700;margin-bottom:1rem">80/20 polarized model — 80% Z1–2 · 20% Z4–5</div>
+    ${zones.map(z=>`<div class="zone-row">
+      <div class="zone-badge" style="background:${z.bg};border:1px solid ${z.bd};color:${z.c}">${z.z} · ${z.l}</div>
+      <div class="zone-hz">${z.hz}</div>
+      <div style="font-size:11px;color:var(--ts);line-height:1.6">${z.t}</div>
+    </div>`).join('')}
+  </div>
+  <div class="icard">
+    <div style="font-size:11px;font-weight:700;margin-bottom:1rem">Lift A / B / C rotation by phase</div>
+    ${[
+      ['Phase 1 (wks 1–7)','3×/week','Mon: Lift A (upper push/pull) · Wed: Lift B (lower body) · Fri: Lift C (core + shoulders). Full-body coverage three times a week.'],
+      ['Phase 2 (wks 8–15)','2×/week','Mon: Lift A with swim · Fri: Lift B+C combo (50 min). Leave 2 reps in the tank on every set.'],
+      ['Phase 3 (wks 16–21)','1×/week','Injury prevention only. Light loads, movement quality. Never the day before a key session.'],
+      ['Taper (wks 22–24)','None','Full energy to race prep and recovery. Trust what you\'ve built.']
+    ].map(r=>`<div class="irow"><div><div class="it">${r[0]} — ${r[1]}</div><div class="ix">${r[2]}</div></div></div>`).join('')}
+  </div>`;
+}
+
+function vRace(){
+  const segs=[
+    {s:'4:30am',t:'Wake up & race breakfast',x:'Same breakfast practiced every Saturday: rice + eggs + turkey bacon + banana + sports drink. Eat 3–3.5 hrs before swim. Nothing new on race morning — this is not the time to experiment.'},
+    {s:'Swim',t:'1.2 miles — target 38–55 min',x:'Seed 10–15 sec/100 slower than your best pace. Draft off feet when possible. Sight every 6–8 strokes. First 400m: just breathe and settle. The crowd at the start will feel chaotic — that\'s normal.'},
+    {s:'T1',t:'Target under 4 min',x:'Wetsuit off, helmet on first (mandatory rule), bike shoes, gel. Walk to your bike if needed — 56 miles ahead.'},
+    {s:'Bike',t:'56 miles — target 2:45–4:00',x:'Conservative first 20 miles — this is where first-timers blow up. 60–90g carbs/hr, hydrate every 15 min, electrolyte every 45 min. La Quinta course is relatively flat — advantage for you.'},
+    {s:'T2',t:'Target under 3 min',x:'Rack bike, helmet off, run shoes, visor, gel. Get out fast — the clock is running.'},
+    {s:'Run',t:'13.1 miles — target 1:45–2:30',x:'First mile feels terrible — legs adjusting from the bike. Normal and expected. Don\'t panic, don\'t speed up. Gel every 35–40 min + water at every station. Walk aid stations if needed — it\'s faster than bonking.'},
+  ];
+  return`<div class="icard">
+    <div style="font-size:11px;font-weight:700;margin-bottom:1rem">Race day execution — La Quinta, CA · December 6, 2026</div>
+    ${segs.map(s=>`<div class="race-seg"><div class="seg-lbl">${s.s}</div><div><div class="it">${s.t}</div><div class="ix">${s.x}</div></div></div>`).join('')}
+  </div>
+  <div class="icard">
+    <div style="font-size:11px;font-weight:700;margin-bottom:.875rem">Split targets</div>
+    ${[['Swim','~50 min','~38 min'],['T1','4 min','3 min'],['Bike','3:45','2:55'],['T2','3 min','2 min'],['Run','2:15','1:50'],['Total','6:57','6:08']].map((r,i)=>`
+      <div class="split-row${i===5?' last':''}">
+        <span${i===5?'':' style="color:var(--ts)"'}>${r[0]}</span>
+        <span style="color:var(--ts)">Sub-7: ${r[1]}</span>
+        <span style="color:var(--swim)${i===5?';font-weight:800':''}">Sub-6: ${r[2]}</span>
+      </div>`).join('')}
+  </div>`;
+}
+
+/* ── HANDLERS ── */
+function toggleDay(k){state.completedDays[k]=!state.completedDays[k];saveState();render();}
+function saveNote(k,v){state.notes[k]=v;saveState();}
+function togWeek(pi,wi){const k=`${pi}_${wi}`;state.expandedWeeks[k]=!state.expandedWeeks[k];saveState();render();}
+function selPhase(pi){currentPhase=pi;render();}
+function selNutrPhase(i){currentNutrPhase=i;currentNutrDay=0;render();}
+function selNutrDay(i){currentNutrDay=i;render();}
+
+window.toggleDay=toggleDay;window.saveNote=saveNote;window.togWeek=togWeek;
+window.selPhase=selPhase;window.selNutrPhase=selNutrPhase;window.selNutrDay=selNutrDay;window.setView=setView;
+
+loadState();
+render();
+</script>
+</body>
+</html>
